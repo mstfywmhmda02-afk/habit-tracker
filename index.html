@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16a085"><title>متتبع العادات</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow-x:hidden;font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#16a085,#2980b9);min-height:100vh;padding:14px;color:#1f2d3a}
+.app{max-width:480px;margin:auto}h1{color:#fff;text-align:center;font-size:24px;margin:6px 0 4px}
+.date{color:#ffffffcc;text-align:center;font-size:14px;margin-bottom:12px}
+.card{background:#fff;border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px #0003}
+.prog{font-size:14px;color:#5b6b7a;margin-bottom:6px}.pb{height:10px;background:#e8f5f2;border-radius:6px;overflow:hidden}.pb i{display:block;height:100%;background:#16a085;transition:width .3s}
+.h{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef3f5}.h:last-child{border:0}
+.ck{width:38px;height:38px;border-radius:50%;border:3px solid #16a085;background:#fff;color:#fff;font-size:20px;flex:none}
+.ck.on{background:#16a085}
+.nm{flex:1;font-weight:700}.nm small{display:block;font-weight:400;color:#7a8a99;font-size:12px;margin-top:2px}
+.wk{display:flex;gap:3px;margin-top:5px}.wk i{width:14px;height:14px;border-radius:4px;background:#e3eaee}.wk i.on{background:#16a085}
+.x{border:0;background:none;color:#c44;font-size:18px}
+.row{display:flex;gap:8px}input{flex:1;min-width:0;width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid #dbe6ea}
+.add{border:0;border-radius:12px;background:#16a085;color:#fff;font:inherit;font-weight:700;padding:0 18px}
+.em{text-align:center;color:#8a99a8;padding:10px}
+</style></head><body><div class="app"><h1>✅ متتبع العادات</h1><div class="date" id="d"></div>
+<div class="card"><div class="prog" id="p"></div><div class="pb"><i id="pb"></i></div></div>
+<div class="card" id="l"></div>
+<div class="card"><div class="row"><input id="n" placeholder="عادة جديدة (مثلا: شرب مياه)" maxlength="40"><button class="add" id="a">إضافة</button></div></div>
+</div><script>
+const $=i=>document.getElementById(i),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let H=JSON.parse(localStorage.hb||'null')||[{n:'شرب مياه',d:[]},{n:'مذاكرة',d:[]},{n:'صلاة الفجر',d:[]}];
+const key=x=>{const t=new Date(x);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')},day=n=>key(Date.now()-n*864e5);
+const save=()=>localStorage.hb=JSON.stringify(H);
+function streak(h){let n=0,i=h.d.includes(day(0))?0:1;while(h.d.includes(day(i))){n++;i++}return n}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function render(){$('d').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+ const dn=H.filter(h=>h.d.includes(day(0))).length;$('p').textContent=H.length?`خلصتي ${AR(dn)} من ${AR(H.length)} النهاردة`+(dn==H.length?' 🎉':''):'';
+ $('pb').style.width=H.length?dn/H.length*100+'%':'0';
+ $('l').innerHTML=H.length?H.map((h,i)=>{const on=h.d.includes(day(0)),s=streak(h);
+ return `<div class="h"><button class="ck ${on?'on':''}" data-c="${i}">${on?'✓':''}</button><div class="nm">${esc(h.n)}<small>${s?'🔥 '+AR(s)+' يوم متتالي':'ابدأي النهاردة'} · إجمالي ${AR(h.d.length)}</small><div class="wk">${[6,5,4,3,2,1,0].map(k=>`<i class="${h.d.includes(day(k))?'on':''}"></i>`).join('')}</div></div><button class="x" data-x="${i}">✕</button></div>`}).join(''):'<div class="em">أضيفي أول عادة</div>';
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const h=H[+b.dataset.c],t=day(0),j=h.d.indexOf(t);j<0?(h.d.push(t),navigator.vibrate&&navigator.vibrate(30)):h.d.splice(j,1);save();render()});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(confirm('تمسحي العادة؟')){H.splice(+b.dataset.x,1);save();render()}})}
+$('a').onclick=()=>{const v=$('n').value.trim();if(v){H.push({n:v,d:[]});$('n').value='';save();render()}};
+$('n').onkeydown=e=>{if(e.key=='Enter')$('a').onclick()};
+render();
+</script></body></html>
